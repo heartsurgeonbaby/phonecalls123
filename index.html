@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REALTIME PHONECALLS — VFX</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+    --green: #b5ff5c;
+    --dark: #080b09;
+    --panel: #101611;
+    --muted: #657064;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--dark);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        linear-gradient(rgba(181,255,92,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(181,255,92,.025) 1px, transparent 1px);
+    background-size: 45px 45px;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.glow {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: #8dff3610;
+    filter: blur(120px);
+    border-radius: 50%;
+    top: 10%;
+    left: 30%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* HEADER */
+
+header {
+    height: 85px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #ffffff12;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    letter-spacing: 3px;
+    font-weight: 700;
+}
+
+.logo span {
+    color: var(--green);
+}
+
+.status {
+    color: var(--green);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.status::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 10px;
+    box-shadow: 0 0 12px var(--green);
+}
+
+/* MAIN */
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 75px 30px;
+}
+
+.eyebrow {
+    color: var(--green);
+    font-size: 10px;
+    letter-spacing: 5px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(35px, 6vw, 75px);
+    line-height: 1.1;
+    letter-spacing: -3px;
+    margin-bottom: 20px;
+}
+
+h1 span {
+    color: var(--green);
+}
+
+.description {
+    color: #818a80;
+    font-size: 12px;
+    line-height: 2;
+    max-width: 550px;
+}
+
+/* PHONE CALL PANEL */
+
+.call-panel {
+    margin-top: 65px;
+    background: linear-gradient(135deg, #111a12, #090e0b);
+    border: 1px solid #b5ff5c30;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+.call-panel::before {
+    content: "INCOMING TRANSMISSION";
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #687a61;
+}
+
+.call-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.caller {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.avatar {
+    width: 90px;
+    height: 90px;
+    border: 1px solid var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+    color: var(--green);
+    box-shadow: 0 0 30px #b5ff5c22;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { box-shadow: 0 0 15px #b5ff5c20; }
+    50% { box-shadow: 0 0 40px #b5ff5c55; }
+}
+
+.caller-info small {
+    color: var(--green);
+    font-size: 9px;
+    letter-spacing: 3px;
+}
+
+.caller-info h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    margin: 10px 0;
+}
+
+.caller-info p {
+    color: #758174;
+    font-size: 10px;
+}
+
+.call-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.call-btn {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    border: none;
+    font-size: 21px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.accept {
+    background: var(--green);
+    color: black;
+}
+
+.reject {
+    background: #ff4545;
+    color: white;
+}
+
+.call-btn:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 25px currentColor;
+}
+
+/* WAVEFORM */
+
+.waveform {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 65px;
+    gap: 4px;
+    margin-top: 30px;
+    border-top: 1px solid #ffffff10;
+    padding-top: 20px;
+}
+
+.waveform span {
+    width: 3px;
+    height: 15px;
+    background: var(--green);
+    opacity: .7;
+    animation: wave .8s ease-in-out infinite alternate;
+}
+
+.waveform span:nth-child(3n) { animation-delay: .2s; }
+.waveform span:nth-child(4n) { animation-delay: .4s; }
+.waveform span:nth-child(5n) { animation-delay: .6s; }
+
+@keyframes wave {
+    from { height: 5px; }
+    to { height: 35px; }
+}
+
+/* VIDEO SECTION */
+
+.section-header {
+    margin-top: 90px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 30px;
+}
+
+.section-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+}
+
+.section-header p {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.video-card {
+    background: #101510;
+    border: 1px solid #ffffff12;
+    transition: .3s;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.video-card:hover {
+    border-color: var(--green);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 35px #b5ff5c12;
+}
+
+.video-preview {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #080b09;
+    overflow: hidden;
+}
+
+.video-preview video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #00000025;
+    pointer-events: none;
+}
+
+.play-icon {
+    width: 55px;
+    height: 55px;
+    border: 1px solid var(--green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green);
+    background: #00000088;
+    font-size: 20px;
+    transition: .3s;
+}
+
+.video-card:hover .play-icon {
+    background: var(--green);
+    color: black;
+}
+
+.video-info {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.video-info h3 {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+.video-info p {
+    font-size: 9px;
+    color: var(--green);
+    margin-top: 8px;
+}
+
+.video-number {
+    font-family: 'Orbitron', sans-serif;
+    color: #566150;
+    font-size: 18px;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 100px;
+    border-top: 1px solid #ffffff15;
+    padding: 30px 0;
+    display: flex;
+    justify-content: space-between;
+    color: #566050;
+    font-size: 9px;
+    letter-spacing: 2px;
+}
+
+/* FULLSCREEN PLAYER */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000000ed;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+}
+
+.modal.active {
+    display: flex;
+}
+
+.modal-content {
+    width: 100%;
+    max-width: 1100px;
+}
+
+.modal video {
+    width: 100%;
+    max-height: 80vh;
+    background: black;
+}
+
+.close {
+    color: var(--green);
+    font-size: 30px;
+    cursor: pointer;
+    text-align: right;
+    margin-bottom: 15px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 700px) {
+    header {
+        padding: 0 20px;
+    }
+
+    .container {
+        padding: 50px 20px;
+    }
+
+    .call-panel {
+        padding: 30px 20px;
+    }
+
+    .call-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .caller {
+        gap: 15px;
+    }
+
+    .avatar {
+        width: 65px;
+        height: 65px;
+        font-size: 25px;
+    }
+
+    .caller-info h2 {
+        font-size: 17px;
+    }
+
+    .call-actions {
+        margin-top: 15px;
+    }
+
+    .video-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    footer {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="glow"></div>
+
+<header>
+    <div class="logo">REALTIME<span>PHONECALLS</span></div>
+    <div class="status">SYSTEM ONLINE</div>
+</header>
+
+<main class="container">
+
+    <div class="eyebrow">// VISUAL EFFECTS ARCHIVE — 2026</div>
+
+    <h1>REALTIME<br><span>PHONECALLS.</span></h1>
+
+    <p class="description">
+        A cinematic collection of realtime phone call visual effects.
+        Explore the transmissions, experience the atmosphere,
+        and enter the world of digital communication.
+    </p>
+
+    <!-- CALL INTERFACE -->
+
+    <section class="call-panel">
+
+        <div class="call-content">
+
+            <div class="caller">
+
+                <div class="avatar">✆</div>
+
+                <div class="caller-info">
+                    <small>INCOMING CALL</small>
+                    <h2>UNKNOWN CALLER</h2>
+                    <p>ENCRYPTED CONNECTION // SIGNAL ACTIVE</p>
+                </div>
+
+            </div>
+
+            <div class="call-actions">
+                <button class="call-btn accept" onclick="callAction(true)">✆</button>
+                <button class="call-btn reject" onclick="callAction(false)">✕</button>
+            </div>
+
+        </div>
+
+        <div class="waveform" id="waveform"></div>
+
+    </section>
+
+    <!-- VIDEO COLLECTION -->
+
+    <div class="section-header">
+        <div>
+            <div class="eyebrow">// ARCHIVE_001</div>
+            <h2>CALL RECORDINGS</h2>
+        </div>
+
+        <p>04 TRANSMISSIONS AVAILABLE</p>
+    </div>
+
+    <section class="video-grid">
+
+        <!-- VIDEO 01 -->
+
+        <div class="video-card" onclick="openVideo(0)">
+            <div class="video-preview">
+                <video preload="metadata">
+                    <source src="2026-12-22 15-17-46.mp4" type="video/mp4">
+                </video>
+                <div class="play-overlay">
+                    <div class="play-icon">▶</div>
+                </div>
+            </div>
+
+            <div class="video-info">
+                <div>
+                    <h3>REALTIME CALL — 01</h3>
+                    <p>● TRANSMISSION READY</p>
+                </div>
+                <div class="video-number">01</div>
+            </div>
+        </div>
+
+        <!-- VIDEO 02 -->
+
+        <div class="video-card" onclick="openVideo(1)">
+            <div class="video-preview">
+                <video preload="metadata">
+                    <source src="2026-12-22 15-42-58.mp4" type="video/mp4">
+                </video>
+                <div class="play-overlay">
+                    <div class="play-icon">▶</div>
+                </div>
+            </div>
+
+            <div class="video-info">
+                <div>
+                    <h3>REALTIME CALL — 02</h3>
+                    <p>● TRANSMISSION READY</p>
+                </div>
+                <div class="video-number">02</div>
+            </div>
+        </div>
+
+        <!-- VIDEO 03 -->
+
+        <div class="video-card" onclick="openVideo(2)">
+            <div class="video-preview">
+                <video preload="metadata">
+                    <source src="2026-12-22 20-27-39.mp4" type="video/mp4">
+                </video>
+                <div class="play-overlay">
+                    <div class="play-icon">▶</div>
+                </div>
+            </div>
+
+            <div class="video-info">
+                <div>
+                    <h3>REALTIME CALL — 03</h3>
+                    <p>● TRANSMISSION READY</p>
+                </div>
+                <div class="video-number">03</div>
+            </div>
+        </div>
+
+        <!-- VIDEO 04 -->
+
+        <div class="video-card" onclick="openVideo(3)">
+            <div class="video-preview">
+                <video preload="metadata">
+                    <source src="2026-12-22 21-36-24.mp4" type="video/mp4">
+                </video>
+                <div class="play-overlay">
+                    <div class="play-icon">▶</div>
+                </div>
+            </div>
+
+            <div class="video-info">
+                <div>
+                    <h3>REALTIME CALL — 04</h3>
+                    <p>● TRANSMISSION READY</p>
+                </div>
+                <div class="video-number">04</div>
+            </div>
+        </div>
+
+    </section>
+
+    <footer>
+        <span>REALTIME PHONECALLS © 2026</span>
+        <span>DESIGNED FOR THE FUTURE.</span>
+    </footer>
+
+</main>
+
+<!-- VIDEO MODAL -->
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div class="close" onclick="closeVideo()">✕ CLOSE</div>
+        <video id="mainVideo" controls playsinline></video>
+    </div>
+</div>
+
+<script>
+
+// WAVEFORM GENERATOR
+
+const waveform = document.getElementById("waveform");
+
+for(let i = 0; i < 65; i++) {
+    const bar = document.createElement("span");
+    waveform.appendChild(bar);
+}
+
+// VIDEO PLAYER
+
+const videos = [
+    "2026-12-22 15-17-46.mp4",
+    "2026-12-22 15-42-58.mp4",
+    "2026-12-22 20-27-39.mp4",
+    "2026-12-22 21-36-24.mp4"
+];
+
+const modal = document.getElementById("modal");
+const mainVideo = document.getElementById("mainVideo");
+
+function openVideo(index) {
+
+    mainVideo.src = videos[index];
+
+    modal.classList.add("active");
+
+    mainVideo.play().catch(() => {
+        console.log("Press play to start video.");
+    });
+
+}
+
+function closeVideo() {
+
+    mainVideo.pause();
+    mainVideo.removeAttribute("src");
+    mainVideo.load();
+
+    modal.classList.remove("active");
+
+}
+
+// CLOSE WITH ESCAPE
+
+document.addEventListener("keydown", function(e) {
+
+    if(e.key === "Escape") {
+        closeVideo();
+    }
+
+});
+
+// CALL BUTTONS
+
+function callAction(accepted) {
+
+    const caller = document.querySelector(".caller-info h2");
+    const status = document.querySelector(".caller-info small");
+
+    if(accepted) {
+
+        caller.textContent = "CONNECTED";
+        status.textContent = "CALL ACCEPTED";
+
+    } else {
+
+        caller.textContent = "CALL ENDED";
+        status.textContent = "TRANSMISSION TERMINATED";
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
